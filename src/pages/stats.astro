@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/words.json';
+const base = import.meta.env.BASE_URL;
+const words = data.list;
+---
+
+<Base title="学习统计 · CET-4 备考站" description="CET-4 学习进度统计。">
+  <section class="container page-head">
+    <h1>学习统计</h1>
+    <p class="section-sub">当前展示本地进度（浏览器 localStorage），账号系统上线后将同步云端。</p>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div id="total" class="num">—</div>
+        <div class="label">词库总数</div>
+      </div>
+      <div class="stat-card">
+        <div id="known" class="num">—</div>
+        <div class="label">已掌握</div>
+      </div>
+      <div class="stat-card">
+        <div id="unknown" class="num">—</div>
+        <div class="label">待复习</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:22px;">
+      <b>掌握率</b>
+      <div class="bar"><div id="bar"></div></div>
+      <p id="rate" style="color:var(--muted);margin:8px 0 0;font-size:14px;"></p>
+    </div>
+
+    <p style="margin-top:24px;"><a class="btn primary" href={base + 'practice'}>继续练习 →</a></p>
+  </section>
+</Base>
+
+<script define:vars={{ words }}>
+  const KEY = 'cet4:progress';
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+
+  let known = 0, unknown = 0;
+  words.forEach(w => {
+    const r = progress[w.word];
+    if (r === 'known') known++;
+    else if (r === 'unknown') unknown++;
+  });
+
+  document.getElementById('total').textContent = words.length;
+  document.getElementById('known').textContent = known;
+  document.getElementById('unknown').textContent = unknown;
+  const rate = words.length ? Math.round((known / words.length) * 100) : 0;
+  document.getElementById('bar').style.width = rate + '%';
+  document.getElementById('rate').textContent = `已掌握 ${rate}%（按词库覆盖计算，错题本与收藏统计即将上线）`;
+</script>

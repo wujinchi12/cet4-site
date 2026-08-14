@@ -1,36 +1,30 @@
-<section id="features" class="features container">
-  <h2>核心功能</h2>
-  <p class="section-sub">把你想突出的卖点放在这里，每一条都可以单独编辑或删除。</p>
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<section id="modules" class="features container">
+  <h2>学习模块</h2>
+  <p class="section-sub">四大模块，覆盖四级备考全流程。</p>
   <div class="grid">
-    <div class="card">
-      <div class="icon">⚡</div>
-      <h3>快速上手</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
-    <div class="card">
-      <div class="icon">🎯</div>
-      <h3>目标明确</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
-    <div class="card">
-      <div class="icon">🔒</div>
-      <h3>安全可靠</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
-    <div class="card">
-      <div class="icon">📱</div>
-      <h3>多端适配</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
-    <div class="card">
-      <div class="icon">🔧</div>
-      <h3>易于维护</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
-    <div class="card">
-      <div class="icon">💰</div>
-      <h3>零成本起步</h3>
-      <p>一句话描述这个功能能给用户带来什么好处。替换成你自己的内容。</p>
-    </div>
+    <a class="card link" href={base + 'words'}>
+      <div class="icon">📚</div>
+      <h3>词汇背诵</h3>
+      <p>词库浏览、搜索与卡片式背诵练习，进度自动记录。</p>
+    </a>
+    <a class="card link" href={base + 'papers'}>
+      <div class="icon">📝</div>
+      <h3>真题练习</h3>
+      <p>历年真题与答案解析（内容迁移中）。</p>
+    </a>
+    <a class="card link" href={base + 'listening'}>
+      <div class="icon">🎧</div>
+      <h3>听力训练</h3>
+      <p>听力音频与原文对照（内容迁移中）。</p>
+    </a>
+    <a class="card link" href={base + 'stats'}>
+      <div class="icon">📊</div>
+      <h3>学习统计</h3>
+      <p>掌握进度一目了然，错题本与收藏即将上线。</p>
+    </a>
   </div>
 </section>

@@ -257,3 +257,288 @@ a:hover {
     padding-top: 64px;
   }
 }
+
+/* ================= 子页面页头 ================= */
+.page-head {
+  padding: 44px 0 8px;
+}
+
+.page-head h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+}
+
+/* ================= 搜索框 ================= */
+.search {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 15px;
+  background: #fff;
+}
+
+.search:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* ================= 词表 ================= */
+.word-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.word-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+
+.word-item .w-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.word-item .w-word {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.word-item .w-phonetic {
+  color: var(--muted);
+}
+
+.word-item .w-pos {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.word-item .w-meaning {
+  margin: 6px 0 0;
+}
+
+.word-item .w-example {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ================= 卡片翻面（背诵练习） ================= */
+.flashcard-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.flashcard {
+  width: min(480px, 92vw);
+  height: 280px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.fc-word {
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.fc-phonetic {
+  color: var(--muted);
+}
+
+.fc-pos {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.fc-meaning {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.fc-example {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ================= 练习控制 ================= */
+.practice-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0 8px;
+}
+
+.counter {
+  text-align: center;
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+.done-box {
+  text-align: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px auto 0;
+  max-width: 480px;
+}
+
+.done-box .btn {
+  margin: 6px;
+}
+
+/* ================= 提示框 ================= */
+.note {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-top: 24px;
+}
+
+/* ================= 登录表单 ================= */
+.login-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0 24px;
+}
+
+.login-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+  width: min(400px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.login-form input {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--fg);
+}
+
+.login-form input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* ================= 统计 ================= */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  text-align: center;
+}
+
+.stat-card .num {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stat-card .label {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.bar {
+  height: 12px;
+  background: #eef2ff;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.bar > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+/* ================= 模块卡片链接 ================= */
+.card.link {
+  display: block;
+  color: var(--fg);
+}
+
+.card.link:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+

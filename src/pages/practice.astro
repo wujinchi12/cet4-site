@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/words.json';
+const base = import.meta.env.BASE_URL;
+const words = data.list;
+---
+
+<Base title="背诵练习 · CET-4 备考站" description="CET-4 单词卡片背诵练习。">
+  <section class="container page-head">
+    <h1>背诵练习</h1>
+    <p class="section-sub">点击卡片翻面查看释义。认识 / 不认识都会记录进度。</p>
+
+    <div class="flashcard-wrap">
+      <div id="card" class="flashcard" role="button" aria-label="点击翻面">
+        <div class="flashcard-inner">
+          <div class="flashcard-front">
+            <div id="f-word" class="fc-word">—</div>
+            <div id="f-phonetic" class="fc-phonetic"></div>
+            <div id="f-pos" class="fc-pos"></div>
+          </div>
+          <div class="flashcard-back">
+            <div id="f-meaning" class="fc-meaning"></div>
+            <div id="f-example" class="fc-example"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="practice-controls">
+      <button id="prev" class="btn ghost">← 上一个</button>
+      <button id="known" class="btn primary">认识 ✓</button>
+      <button id="unknown" class="btn ghost">不认识 ✗</button>
+      <button id="next" class="btn ghost">下一个 →</button>
+    </div>
+
+    <p id="counter" class="counter"></p>
+
+    <div id="done" class="done-box" hidden>
+      <p>本轮完成！已认识 <b id="done-known">0</b> 个，待复习 <b id="done-unknown">0</b> 个。</p>
+      <a class="btn primary" href={base + 'stats'}>查看统计</a>
+      <button id="restart" class="btn ghost">重新开始</button>
+    </div>
+
+    <p class="note">说明：进度目前保存在本浏览器（localStorage），账号系统上线后将同步到云端。</p>
+  </section>
+</Base>
+
+<script define:vars={{ words }}>
+  const KEY = 'cet4:progress';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const save = (p) => localStorage.setItem(KEY, JSON.stringify(p));
+
+  let progress = load();
+  let order = [...words.keys()].sort(() => Math.random() - 0.5); // 随机顺序
+  let idx = 0;
+
+  const el = {
+    card: document.getElementById('card'),
+    word: document.getElementById('f-word'),
+    phonetic: document.getElementById('f-phonetic'),
+    pos: document.getElementById('f-pos'),
+    meaning: document.getElementById('f-meaning'),
+    example: document.getElementById('f-example'),
+    counter: document.getElementById('counter'),
+    done: document.getElementById('done'),
+    doneKnown: document.getElementById('done-known'),
+    doneUnknown: document.getElementById('done-unknown'),
+  };
+
+  function render() {
+    const w = words[order[idx]];
+    el.word.textContent = w.word;
+    el.phonetic.textContent = w.phonetic;
+    el.pos.textContent = w.pos;
+    el.meaning.textContent = w.meaning;
+    el.example.textContent = w.example + ' — ' + w.exampleCn;
+    el.card.classList.remove('flipped');
+    el.counter.textContent = `${idx + 1} / ${words.length}`;
+    el.done.hidden = true;
+  }
+
+  function finish() {
+    let known = 0, unknown = 0;
+    order.forEach(i => {
+      const r = progress[words[i].word];
+      if (r === 'known') known++;
+      else if (r === 'unknown') unknown++;
+    });
+    el.doneKnown.textContent = known;
+    el.doneUnknown.textContent = unknown;
+    el.done.hidden = false;
+  }
+
+  el.card.addEventListener('click', () => el.card.classList.toggle('flipped'));
+
+  document.getElementById('known').addEventListener('click', () => {
+    progress[words[order[idx]].word] = 'known'; save(progress);
+    if (idx < order.length - 1) { idx++; render(); } else { finish(); }
+  });
+  document.getElementById('unknown').addEventListener('click', () => {
+    progress[words[order[idx]].word] = 'unknown'; save(progress);
+    if (idx < order.length - 1) { idx++; render(); } else { finish(); }
+  });
+  document.getElementById('next').addEventListener('click', () => {
+    if (idx < order.length - 1) { idx++; render(); }
+  });
+  document.getElementById('prev').addEventListener('click', () => {
+    if (idx > 0) { idx--; render(); }
+  });
+  document.getElementById('restart').addEventListener('click', () => {
+    order = [...words.keys()].sort(() => Math.random() - 0.5);
+    idx = 0; render();
+  });
+
+  render();
+</script>

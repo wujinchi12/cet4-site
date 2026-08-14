@@ -3,6 +3,9 @@
 一个功能型网站的起步骨架：首页 + 功能卡片 + 行动号召 + 自动部署流水线。
 **托管免费、HTTPS 免费、无广告**，你只需要一个免费的 GitHub 账号。
 
+> 📌 状态：已改造为 **CET-4 备考站**（词汇/真题/听力/统计/登录模块）。
+> 正在从旧版架构（Railway + GitHub 文件箱）迁移数据，摸底手册见 [docs/MIGRATION.md](docs/MIGRATION.md)。
+
 ## 技术栈
 
 - [Astro](https://astro.build)（静态站点生成器，基于 Node.js）

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "name": "CET-4 核心词汇（示例）",
+    "source": "示例数据，完整词库待从旧版站点迁移",
+    "updated": "2026-08"
+  },
+  "list": [
+    { "word": "abandon", "phonetic": "/əˈbændən/", "pos": "vt.", "meaning": "抛弃；放弃", "example": "He abandoned his car in the snow.", "exampleCn": "他把车丢弃在雪地里。" },
+    { "word": "ability", "phonetic": "/əˈbɪləti/", "pos": "n.", "meaning": "能力；才能", "example": "She has the ability to solve problems.", "exampleCn": "她有解决问题的能力。" },
+    { "word": "absorb", "phonetic": "/əbˈzɔːb/", "pos": "vt.", "meaning": "吸收；使全神贯注", "example": "Plants absorb water through their roots.", "exampleCn": "植物通过根部吸收水分。" },
+    { "word": "academic", "phonetic": "/ˌækəˈdemɪk/", "pos": "adj.", "meaning": "学术的；学院的", "example": "He is interested in academic research.", "exampleCn": "他对学术研究感兴趣。" },
+    { "word": "accept", "phonetic": "/əkˈsept/", "pos": "vt.", "meaning": "接受；同意", "example": "I accept your invitation.", "exampleCn": "我接受你的邀请。" },
+    { "word": "access", "phonetic": "/ˈækses/", "pos": "n./vt.", "meaning": "进入；使用权；访问", "example": "Students have free access to the library.", "exampleCn": "学生可以免费使用图书馆。" },
+    { "word": "accompany", "phonetic": "/əˈkʌmpəni/", "pos": "vt.", "meaning": "陪伴；伴随", "example": "She accompanied her mother to the hospital.", "exampleCn": "她陪母亲去了医院。" },
+    { "word": "accurate", "phonetic": "/ˈækjərət/", "pos": "adj.", "meaning": "准确的；精确的", "example": "The report is accurate and detailed.", "exampleCn": "这份报告准确而详细。" },
+    { "word": "achieve", "phonetic": "/əˈtʃiːv/", "pos": "vt.", "meaning": "达到；完成", "example": "He achieved his goal of passing CET-4.", "exampleCn": "他实现了通过四级的目标。" },
+    { "word": "acquire", "phonetic": "/əˈkwaɪə(r)/", "pos": "vt.", "meaning": "获得；学到", "example": "Children acquire language quickly.", "exampleCn": "儿童学语言很快。" },
+    { "word": "adapt", "phonetic": "/əˈdæpt/", "pos": "v.", "meaning": "适应；改编", "example": "It takes time to adapt to a new environment.", "exampleCn": "适应新环境需要时间。" },
+    { "word": "adequate", "phonetic": "/ˈædɪkwət/", "pos": "adj.", "meaning": "足够的；适当的", "example": "Make sure you get adequate sleep.", "exampleCn": "请确保充足的睡眠。" },
+    { "word": "adjust", "phonetic": "/əˈdʒʌst/", "pos": "v.", "meaning": "调整；适应", "example": "You can adjust the volume here.", "exampleCn": "你可以在这里调节音量。" },
+    { "word": "admire", "phonetic": "/ədˈmaɪə(r)/", "pos": "vt.", "meaning": "钦佩；欣赏", "example": "I admire her courage.", "exampleCn": "我钦佩她的勇气。" },
+    { "word": "admission", "phonetic": "/ədˈmɪʃn/", "pos": "n.", "meaning": "准入；承认", "example": "Admission to the museum is free.", "exampleCn": "博物馆免费入场。" },
+    { "word": "advance", "phonetic": "/ədˈvɑːns/", "pos": "v./n.", "meaning": "前进；促进；进展", "example": "Technology continues to advance.", "exampleCn": "技术在不断进步。" },
+    { "word": "advantage", "phonetic": "/ədˈvɑːntɪdʒ/", "pos": "n.", "meaning": "优势；好处", "example": "Speaking English is a great advantage.", "exampleCn": "会说英语是一大优势。" },
+    { "word": "affect", "phonetic": "/əˈfekt/", "pos": "vt.", "meaning": "影响", "example": "The weather affects our mood.", "exampleCn": "天气影响我们的情绪。" },
+    { "word": "afford", "phonetic": "/əˈfɔːd/", "pos": "vt.", "meaning": "负担得起；提供", "example": "I can't afford a new phone.", "exampleCn": "我买不起新手机。" },
+    { "word": "agenda", "phonetic": "/əˈdʒendə/", "pos": "n.", "meaning": "议程；日程", "example": "The first item on the agenda is the budget.", "exampleCn": "议程第一项是预算。" },
+    { "word": "aggressive", "phonetic": "/əˈɡresɪv/", "pos": "adj.", "meaning": "好斗的；积极进取的", "example": "An aggressive salesperson can be annoying.", "exampleCn": "咄咄逼人的销售员可能很烦人。" },
+    { "word": "agreement", "phonetic": "/əˈɡriːmənt/", "pos": "n.", "meaning": "协议；同意", "example": "They reached an agreement after a long talk.", "exampleCn": "长谈后他们达成了协议。" },
+    { "word": "alternative", "phonetic": "/ɔːlˈtɜːnətɪv/", "pos": "n./adj.", "meaning": "替代方案；可替代的", "example": "We have no alternative but to wait.", "exampleCn": "我们别无选择，只能等待。" },
+    { "word": "amaze", "phonetic": "/əˈmeɪz/", "pos": "vt.", "meaning": "使惊奇", "example": "Her performance amazed everyone.", "exampleCn": "她的表演让所有人惊叹。" },
+    { "word": "ambition", "phonetic": "/æmˈbɪʃn/", "pos": "n.", "meaning": "雄心；抱负", "example": "His ambition is to become a doctor.", "exampleCn": "他的抱负是成为医生。" },
+    { "word": "analysis", "phonetic": "/əˈnæləsɪs/", "pos": "n.", "meaning": "分析", "example": "The analysis of the data took two days.", "exampleCn": "数据分析花了两天。" },
+    { "word": "announce", "phonetic": "/əˈnaʊns/", "pos": "vt.", "meaning": "宣布；通知", "example": "The university announced the exam date.", "exampleCn": "学校公布了考试日期。" },
+    { "word": "annual", "phonetic": "/ˈænjuəl/", "pos": "adj./n.", "meaning": "每年的；年刊", "example": "The annual meeting is held in March.", "exampleCn": "年会于三月举行。" },
+    { "word": "anxiety", "phonetic": "/æŋˈzaɪəti/", "pos": "n.", "meaning": "焦虑；担心", "example": "Exam anxiety is common among students.", "exampleCn": "考试焦虑在学生中很常见。" },
+    { "word": "appreciate", "phonetic": "/əˈpriːʃieɪt/", "pos": "vt.", "meaning": "感激；欣赏", "example": "I really appreciate your help.", "exampleCn": "我非常感激你的帮助。" }
+  ]
+}
