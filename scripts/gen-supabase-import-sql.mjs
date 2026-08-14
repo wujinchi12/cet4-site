@@ -92,14 +92,15 @@ sql.push('-- 2. 老用户账号（保留原 bcrypt 密码哈希，老密码可�
 sql.push(`insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-  confirmation_token, recovery_token, email_change_token_new
+  confirmation_token, recovery_token, email_change_token_new, email_change
 ) values`);
 const userValues = users.map((u) => {
   const uid = uuidOf(u.id);
   const email = String(u.email || '').toLowerCase();
   const username = esc(String(u.username || '').replace(/'/g, ''));
+  // 注意：email_change 必须为 '' 而非 NULL，否则 GoTrue 报 "Database error querying schema"
   return `('00000000-0000-0000-0000-000000000000', '${uid}', 'authenticated', 'authenticated', '${esc(email)}', '${esc(u.password_hash)}', now(),
-  '{"provider":"email","providers":["email"]}', '{"username":"${username}"}', now(), now(), '', '', '')`;
+  '{"provider":"email","providers":["email"]}', '{"username":"${username}"}', now(), now(), '', '', '', '')`;
 });
 sql.push(userValues.join(',\n') + '\non conflict (id) do nothing;');
 sql.push('');

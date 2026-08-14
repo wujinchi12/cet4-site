@@ -21,6 +21,9 @@ git push -u origin main
 3. 构建配置：
    - 构建命令：`npm ci && npm run build`
    - 输出目录：`dist`
+   - **环境变量（关键）**：在项目的 Environment Variables 里添加：
+     - `PUBLIC_SUPABASE_URL` = `https://你的项目ref.supabase.co`
+     - `PUBLIC_SUPABASE_ANON_KEY` = 你项目里的 anon public key
 4. 点击**部署**，等待完成（约 1-2 分钟）
 5. 得到默认域名 `xxx.edgeone.app`，打开即是你的网站
 

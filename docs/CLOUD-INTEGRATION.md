@@ -44,6 +44,10 @@
 3. 用户在 Supabase 控制台 **SQL Editor** 粘贴执行，一次完成
 4. 老用户用原密码登录；万一某账号哈希格式不兼容，可走 Supabase 内置"忘记密码"邮件流程
 
+> ⚠️ 已知坑（已修复）：SQL 直插 `auth.users` 时 `email_change` 等字符串列**必须为 `''` 而非 NULL**，
+> 否则 GoTrue 报 `500: Database error querying schema`（详见 [Supabase 官方排障文档](https://supabase.com/docs/guides/troubleshooting/auth-error-500-database-error-querying-schema-eb6b44)）。
+> 生成器已内置该修复，且全链路已验证（导入→登录→进度/收藏/排行）。
+
 ## 前端接入（已完成，见 src/lib/cloud.js）
 
 - 环境变量：`PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`（构建时注入）
