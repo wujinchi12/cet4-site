@@ -33,6 +33,10 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          # GitHub Pages 项目页路径；若改用用户名.github.io 用户站仓库，则设为 BASE_PATH=/
+          BASE_PATH: /cet4-site/
+          SITE_URL: https://wujinchi12.github.io/cet4-site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
