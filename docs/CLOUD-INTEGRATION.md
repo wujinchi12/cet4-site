@@ -1,73 +1,58 @@
-# 云端集成设计：LeanCloud 用户层
+# 云端集成设计：Supabase 用户层
 
-目标：把老站 FastAPI + Postgres 的用户体系，迁移到 LeanCloud 国内版（免费开发版）浏览器直连方案。
+> 2026-08 更新：LeanCloud 已宣布[停止对外提供服务](https://docs.leancloud.cn/sdk/announcements/sunset-announcement)，
+> 用户层改由 **Supabase**（免费 Postgres + 内置账号系统）承担。
+
+## 为什么是 Supabase
+
+- 免费版稳定充足：500MB 数据库、5 万月活用户（对 11 个用户绰绰有余）
+- **密码存储即 bcrypt**：老站用户的原密码哈希可直接迁移，**老用户无需重置密码**
+- 浏览器 SDK 直连（`@supabase/supabase-js`），无自建服务器
+- 无需实名认证，注册即用；建议项目区域选 **新加坡**（对中国访问延迟最低）
+- 唯一代价：API 在美国/新加坡，国内访问略慢——老站后端本就在美国（Railway/Neon），体验不会变差
 
 ## 架构
 
 ```
-浏览器（Astro 静态站）
- ├── 内容层：words.json（4413 词，已迁移）、exams PDF（30 份，已迁移）
- ├── 逻辑层：spaced.js（间隔重复，移植自老站）、quiz.js（出题器，移植自老站）
- └── 用户层：cloud.js（LeanCloud SDK，浏览器直连）
-               ├── _User 账号
-               ├── Progress 学习进度
-               ├── Favorite 收藏
-               ├── Score 排行榜
-               └── WrongBook 错题本（可由 Progress 派生，另建表保存答题细节）
+浏览器（Astro 静态站，托管 EdgeOne Pages 国内加速）
+ ├── 内容层：words.json（4413 词）、exams PDF（30 份）——已迁移
+ ├── 逻辑层：spaced.js（间隔重复）、quiz.js（出题器）——已移植并测试
+ └── 用户层：cloud.js（Supabase SDK 浏览器直连）
+               ├── auth.users 账号（内置，bcrypt）
+               ├── progress 学习进度
+               ├── favorites 收藏
+               ├── quiz_history 测验记录
+               └── scores 排行榜
 ```
 
-无自建服务器：认证、存储、查询全部由 LeanCloud 完成。
+## 表结构与权限（由导入脚本自动生成）
 
-## 数据表映射（老库 → LeanCloud Class）
-
-| 老库表 | 关键字段 | LeanCloud Class | 说明 |
-|---|---|---|---|
-| users | username, email, password_hash(bcrypt) | `_User` | 密码迁移见下文"账号迁移" |
-| user_progress | user_id, word_id, status, correct_count, wrong_count, next_review_at, last_reviewed_at | `Progress` | user=Pointer<_User>，word=字符串（词本身，不依赖词库 id 顺序） |
-| favorite_words | user_id, word_id | `Favorite` | user, word |
-| wrong_answer_book | user_id, word_id, user_answer, correct_answer, quiz_type, reviewed | `WrongBook` | user, word, userAnswer, correctAnswer, quizType, reviewed |
-| quiz_history | user_id, score_percent, total_questions, correct_count, time_spent | `QuizHistory` | user, scorePercent, total, correctCount, timeSpent, createdAt |
-| exam_history | user_id, paper_id, score... | `ExamHistory` | 可选，迁移后保留记录 |
-| words | 词库 | 不入库 | 新站用 `words.json`（静态内容），进度按 word 字符串关联 |
-| exam_papers/questions | 模拟题 | 不入库 | 由 `seed_exams.py` 模板重新生成逻辑移植到前端 |
-
-## 业务逻辑移植（已完成，见 src/lib/）
-
-| 老站模块 | 新站文件 | 说明 |
+| 表 | 字段 | RLS |
 |---|---|---|
-| spaced_repetition.py | `src/lib/spaced.js` | 状态机 new→learning→mastered，答对+1/答错打回，与原逻辑逐行一致 |
-| quiz_generator.py | `src/lib/quiz.js` | 选择/填空/配对三种题型 + 判分，浏览器端生成（原服务端逻辑一致） |
-| progress.py / leaderboard.py 语义 | `src/lib/cloud.js` | 进度汇总、到期复习、最弱词、排行榜查询接口 |
+| progress | user_id, word, status, correct_count, wrong_count, next_review_at | 仅本人 |
+| favorites | user_id, word, created_at | 仅本人 |
+| quiz_history | user_id, score_percent, total, correct_count, time_spent, source, completed_at | 仅本人 |
+| scores | user_id, username, total, updated_at | 本人可写，所有人可读（排行榜） |
 
-## 账号迁移（重点）
+## 账号迁移（重点：原密码直接可用）
 
-LeanCloud `_User` 无法直接导入 bcrypt 哈希（它管理自己的密码字段）。方案：
+1. `db-dump/users.json` 含 passlib bcrypt 哈希（`$2b$...`）
+2. `scripts/gen-supabase-import-sql.mjs` 生成 `db-dump/supabase-import.sql`：
+   - `auth.users` 插入：email / encrypted_password=原 bcrypt 哈希 / email_confirmed_at=now()
+   - `auth.identities` 插入 email 身份记录（GoTrue 登录必需）
+   - 业务表 + RLS + 进度/测验/排行数据，全部幂等（on conflict do nothing）
+3. 用户在 Supabase 控制台 **SQL Editor** 粘贴执行，一次完成
+4. 老用户用原密码登录；万一某账号哈希格式不兼容，可走 Supabase 内置"忘记密码"邮件流程
 
-1. 导出老库 `users`（含 bcrypt hash）
-2. 导入 `_User`：username/email 原样；密码设为随机串；在 `LegacyUser` 表存 { email, bcryptHash }
-3. 登录页增加"旧账号迁移"流程：用户输老密码 → 前端用 `bcryptjs` 对照 `LegacyUser.bcryptHash` 验证（bcrypt 验签可在浏览器完成，无需服务器）→ 通过后提示设置新密码 → 更新 `_User` 密码 → 删除 LegacyUser 记录
-4. 未走迁移流程的旧用户：提示"使用原密码登录并按提示重置"
+## 前端接入（已完成，见 src/lib/cloud.js）
 
-> 如果导出后发现用户量很小（<50），也可人工通知重置，流程更简单。
-
-## 排行榜
-
-老站口径：按用户 quiz_history 的 `avg(score_percent)` 排名。
-新方案：客户端出题判分后调用 `submitScore(total)` 写入 `Score`（user, username, total 取历史最高）；
-页面读取 `Score` 按 total 降序。若日活变大，再改云函数定时聚合（避免客户端写放大）。
-
-## 接入步骤（待用户数据导出后执行）
-
-1. 注册 LeanCloud 国内版（实名认证）→ 创建应用 → 记下 AppID/AppKey/ServerURL
-2. 建 Class：Progress / Favorite / Score / WrongBook / QuizHistory（权限：仅登录用户读写自己的记录）
-3. 配置前端环境变量：`PUBLIC_LC_APP_ID` / `PUBLIC_LC_APP_KEY` / `PUBLIC_LC_SERVER_URL`（构建时注入）
-4. `login.astro` 接 `cloud.js` 真实登录；`practice.astro` 的进度/收藏改走云端（离线先写 localStorage，联网后 `pushProgress`）
-5. 新增：排行榜页、错题本页（云端版）、测验页（quiz.js）
-6. Android（Capacitor 8）复用老站 `frontend/android` 目录，webDir 指向新站 dist
+- 环境变量：`PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`（构建时注入）
+- 未配置时自动降级本地模式（localStorage），网站功能不受影响
+- 注册建议在 Supabase 控制台关闭"邮箱确认"（Authentication → Providers → Email → Confirm email 关掉），
+  否则新用户需点邮件链接激活
 
 ## 安全默认项
 
-- Class 默认 ACL：仅创建者可读写（LeanCloud 控制台配置）
-- 前端只用 AppKey（公开），绝不用 MasterKey
-- 本地 localStorage 数据 = 云端数据的离线缓冲，冲突以云端为准（拉取合并）
-- `db-dump/` 目录已 gitignore，导出文件绝不上库
+- RLS 强制：所有数据表仅本人可读写（scores 排行榜只读公开）
+- 前端只用 anon key（公开安全），Service role key 仅用于本地导入脚本，绝不下发
+- 本地 localStorage 为离线缓冲；登录后"同步本地进度"一键上传（upsert 幂等）

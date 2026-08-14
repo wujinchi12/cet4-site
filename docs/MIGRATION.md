@@ -97,11 +97,16 @@ railway run pg_dump -U <用户名> -d <数据库名> -f dump.sql
 | 用户数据 | Neon PostgreSQL（`passionate-dream` 服务的 `DATABASE_URL`） | ✅ **已导出**到 `db-dump/`（gitignore）：users 11 / user_progress 21 / quiz_history 13 / wrong_answer_book 0 / favorite_words 0 / exam_papers 5 / exam_questions 255 |
 | 旧库词表 | words 表：cet4 4420 + cet6 1665 | 备注：cet4 与 docx 基本一致（+7）；cet6 为老站扩展内容，暂不入新站 |
 
-### 下一步：导入 LeanCloud
+### 下一步：导入 Supabase
 
-1. 用户注册 LeanCloud 国内版（实名认证）→ 创建应用 → 建 Class：`Progress` / `Favorite` / `Score` / `QuizHistory` / `LegacyUser`
-2. 运行 `node --use-system-ca scripts/import-to-leancloud.mjs <AppID> <AppKey> <MasterKey> <ServerURL>`（脚本已就绪）
-3. 登录页配置 `PUBLIC_LC_*` 环境变量 → 账号系统上线
+> 2026-08 更新：LeanCloud 已宣布停止服务，改用 **Supabase**（免费、无需实名、原密码可直接迁移）。
+
+1. 用户注册 https://supabase.com → 创建项目（区域选 **Singapore**，离中国最近）
+2. 在控制台 **SQL Editor** 粘贴执行 `scripts/gen-supabase-import-sql.mjs` 生成的 `db-dump/supabase-import.sql`
+   （自动建表 + RLS + 导入 11 个老用户（原密码可用）+ 21 条进度 + 13 条测验 + 排行分）
+3. 项目设置 → API 里复制 **Project URL** 和 **anon public key**
+4. 新站构建时注入 `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` → 账号系统上线
+5. 建议在 Authentication → Providers 里关闭 Email 确认，新用户注册即用
 
 ### 下一步：用户数据迁移
 

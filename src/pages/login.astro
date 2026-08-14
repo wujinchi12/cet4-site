@@ -40,16 +40,15 @@ const base = import.meta.env.BASE_URL;
   };
 
   initCloud({
-    appId: import.meta.env.PUBLIC_LC_APP_ID,
-    appKey: import.meta.env.PUBLIC_LC_APP_KEY,
-    serverURL: import.meta.env.PUBLIC_LC_SERVER_URL,
+    url: import.meta.env.PUBLIC_SUPABASE_URL,
+    anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   }).then((ready) => {
     if (!ready) {
-      $('cloud-status').textContent = '账号系统尚未接入（等待 LeanCloud 配置）——当前学习数据保存在本机浏览器，不影响使用。';
+      $('cloud-status').textContent = '账号系统尚未接入（等待 Supabase 配置）——当前学习数据保存在本机浏览器，不影响使用。';
       return;
     }
     $('cloud-status').textContent = '云端账号系统已就绪，可注册/登录。';
-    setUserUI(getUser());
+    getUser().then(setUserUI);
   });
 
   const getForm = () => ({ email: $('email').value.trim(), password: $('password').value });

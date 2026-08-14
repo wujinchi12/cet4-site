@@ -31,9 +31,8 @@ const base = import.meta.env.BASE_URL;
   import { loadQuizHistory } from '../lib/progress';
 
   initCloud({
-    appId: import.meta.env.PUBLIC_LC_APP_ID,
-    appKey: import.meta.env.PUBLIC_LC_APP_KEY,
-    serverURL: import.meta.env.PUBLIC_LC_SERVER_URL,
+    url: import.meta.env.PUBLIC_SUPABASE_URL,
+    anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   }).then(async (ready) => {
     if (!ready) return;
     try {
