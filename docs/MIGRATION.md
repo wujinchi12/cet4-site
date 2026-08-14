@@ -93,8 +93,15 @@ railway run pg_dump -U <用户名> -d <数据库名> -f dump.sql
 | 数据 | 位置 | 状态 |
 |---|---|---|
 | 词库 | `backend/四级词汇.docx`（4444 段）+ `cet4_phonetics.json`（Anki 音标） | ✅ **已迁移**：4413 词，音标 100%，见 `src/data/words.json` |
-| 真题 PDF | `backend/static/exams/`（30+ 份 + index.json） | ⏳ 待迁移（内容层，直接复制文件即可） |
-| 用户数据表 | 数据库：users / user_progress / quiz_history / wrong_answer_book / favorite_word / feedback / exams | ⏳ 待迁移（需数据库访问） |
+| 真题 PDF | `backend/static/exams/`（30+ 份 + index.json） | ✅ **已迁移**：`public/exams/` + 真题/听力页 |
+| 用户数据 | Neon PostgreSQL（`passionate-dream` 服务的 `DATABASE_URL`） | ✅ **已导出**到 `db-dump/`（gitignore）：users 11 / user_progress 21 / quiz_history 13 / wrong_answer_book 0 / favorite_words 0 / exam_papers 5 / exam_questions 255 |
+| 旧库词表 | words 表：cet4 4420 + cet6 1665 | 备注：cet4 与 docx 基本一致（+7）；cet6 为老站扩展内容，暂不入新站 |
+
+### 下一步：导入 LeanCloud
+
+1. 用户注册 LeanCloud 国内版（实名认证）→ 创建应用 → 建 Class：`Progress` / `Favorite` / `Score` / `QuizHistory` / `LegacyUser`
+2. 运行 `node --use-system-ca scripts/import-to-leancloud.mjs <AppID> <AppKey> <MasterKey> <ServerURL>`（脚本已就绪）
+3. 登录页配置 `PUBLIC_LC_*` 环境变量 → 账号系统上线
 
 ### 下一步：用户数据迁移
 
