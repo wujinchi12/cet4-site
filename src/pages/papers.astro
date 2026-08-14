@@ -1,28 +1,48 @@
 ---
 import Base from '../layouts/Base.astro';
+import examsData from '../data/exams-index.json';
+const base = import.meta.env.BASE_URL;
+const papers = examsData.papers;
+const categories = ['全部', ...new Set(papers.map((p) => p.category))];
 ---
 
-<Base title="真题练习 · CET-4 备考站" description="CET-4 历年真题与答案解析。">
+<Base title="真题练习 · CET-4 备考站" description="CET-4 历年真题、听力原文、答案与范文合集。">
   <section class="container page-head">
     <h1>真题练习</h1>
-    <p class="section-sub">历年真题与答案解析。以下为占位示例，内容将自旧版站点迁移。</p>
-    <div class="grid">
-      <div class="card">
-        <div class="icon">📄</div>
-        <h3>2025-06 真题</h3>
-        <p>写作、听力、阅读、翻译（示例占位，待迁移）</p>
-      </div>
-      <div class="card">
-        <div class="icon">📄</div>
-        <h3>2024-12 真题</h3>
-        <p>写作、听力、阅读、翻译（示例占位，待迁移）</p>
-      </div>
-      <div class="card">
-        <div class="icon">📄</div>
-        <h3>2024-06 真题</h3>
-        <p>写作、听力、阅读、翻译（示例占位，待迁移）</p>
-      </div>
+    <p class="section-sub">{papers.length} 份真题与资料 · 全部来自原站数据，点击即可在线查看或下载。</p>
+
+    <div class="filter-chips" id="chips">
+      {categories.map((c) => <button class="chip" data-cat={c}>{c}</button>)}
     </div>
-    <p class="note">迁移完成后，这里将支持按年份筛选与在线作答。</p>
+
+    <div id="paper-list" class="grid"></div>
   </section>
 </Base>
+
+<script define:vars={{ papers, categories, base }}>
+  const fmt = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const list = document.getElementById('paper-list');
+  const chips = document.getElementById('chips');
+  let active = '全部';
+
+  function render() {
+    const items = active === '全部' ? papers : papers.filter((p) => p.category === active);
+    list.innerHTML = items.map((p) => `
+      <a class="card link" href="${base}exams/${encodeURIComponent(p.filename)}" target="_blank" rel="noopener">
+        <div class="icon">📄</div>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.category)} · ${p.pages} 页 · ${fmt(p.size)}${p.note ? ' · ' + esc(p.note) : ''}</p>
+      </a>`).join('');
+  }
+
+  chips.addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    active = b.dataset.cat;
+    [...chips.children].forEach((c) => c.classList.toggle('active', c === b));
+    render();
+  });
+  render();
+</script>

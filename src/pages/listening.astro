@@ -1,28 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
+import examsData from '../data/exams-index.json';
+const base = import.meta.env.BASE_URL;
+const listening = examsData.papers.filter((p) => p.category === '听力原文');
 ---
 
-<Base title="听力训练 · CET-4 备考站" description="CET-4 听力音频与原文对照。">
+<Base title="听力训练 · CET-4 备考站" description="CET-4 听力原文与解析。">
   <section class="container page-head">
     <h1>听力训练</h1>
-    <p class="section-sub">听力音频与原文对照。以下为占位示例，内容将自旧版站点迁移。</p>
+    <p class="section-sub">{listening.length} 份听力原文与解析 · 来自原站数据。</p>
+
     <div class="grid">
-      <div class="card">
-        <div class="icon">🎧</div>
-        <h3>Section A 短篇新闻</h3>
-        <p>3 篇新闻听力 + 原文对照（示例占位，待迁移）</p>
-      </div>
-      <div class="card">
-        <div class="icon">🎧</div>
-        <h3>Section B 长对话</h3>
-        <p>2 组长对话 + 原文对照（示例占位，待迁移）</p>
-      </div>
-      <div class="card">
-        <div class="icon">🎧</div>
-        <h3>Section C 听力篇章</h3>
-        <p>3 篇篇章听力 + 原文对照（示例占位，待迁移）</p>
-      </div>
+      {listening.map((p) => (
+        <a class="card link" href={base + 'exams/' + encodeURIComponent(p.filename)} target="_blank" rel="noopener">
+          <div class="icon">🎧</div>
+          <h3>{p.title}</h3>
+          <p>{p.pages} 页 · {(p.size / 1048576).toFixed(1)} MB{p.note ? ' · ' + p.note : ''}</p>
+        </a>
+      ))}
     </div>
-    <p class="note">迁移完成后，这里将支持在线播放与逐句对照。</p>
+
+    <p class="note">在线播放与逐句跟读功能即将上线（基于浏览器语音合成，无需音频文件）。</p>
   </section>
 </Base>
