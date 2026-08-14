@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="排行榜 · CET-4 备考站" description="CET-4 学习排行榜。">
+  <section class="container page-head">
+    <h1>排行榜</h1>
+    <p class="section-sub">云端排行榜接入后展示全站排名（按测验最高分）；当前先展示本机测验记录。</p>
+
+    <div id="cloud-wrap" class="card" style="padding:22px;" hidden>
+      <b>全站排行</b>
+      <ol id="cloud-list" style="padding-left:20px;line-height:2;"></ol>
+    </div>
+
+    <div class="card" style="padding:22px;margin-top:16px;">
+      <b>本机测验记录</b>
+      <table class="quiz-table">
+        <thead>
+          <tr><th>时间</th><th>题型</th><th>成绩</th></tr>
+        </thead>
+        <tbody id="local-list"></tbody>
+      </table>
+      <p id="local-empty" style="color:var(--muted);margin:8px 0 0;">还没有测验记录——去<a href={base + 'quiz'}>词汇测验</a>试试！</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initCloud, fetchLeaderboard } from '../lib/cloud';
+  import { loadQuizHistory } from '../lib/progress';
+
+  initCloud({
+    appId: import.meta.env.PUBLIC_LC_APP_ID,
+    appKey: import.meta.env.PUBLIC_LC_APP_KEY,
+    serverURL: import.meta.env.PUBLIC_LC_SERVER_URL,
+  }).then(async (ready) => {
+    if (!ready) return;
+    try {
+      const rows = await fetchLeaderboard(50);
+      if (rows.length) {
+        const wrap = document.getElementById('cloud-wrap');
+        wrap.hidden = false;
+        document.getElementById('cloud-list').innerHTML = rows
+          .map((r) => `<li>第 ${r.rank} 名 · ${r.username} · 最高 ${r.total} 分</li>`)
+          .join('');
+      }
+    } catch {
+      /* 云端暂不可用则静默 */
+    }
+  });
+
+  const history = loadQuizHistory();
+  const tbody = document.getElementById('local-list');
+  if (history.length) {
+    document.getElementById('local-empty').hidden = true;
+    const TYPE_CN = { choice: '选择', fill: '填空', match: '配对' };
+    tbody.innerHTML = [...history]
+      .reverse()
+      .slice(0, 20)
+      .map((h) => {
+        const d = new Date(h.date);
+        const pct = Math.round((h.correct / h.total) * 100);
+        return `<tr>
+          <td>${d.toLocaleDateString('zh-CN')} ${d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</td>
+          <td>${TYPE_CN[h.type] || h.type}</td>
+          <td>${h.correct}/${h.total}（${pct} 分）</td>
+        </tr>`;
+      })
+      .join('');
+  }
+</script>

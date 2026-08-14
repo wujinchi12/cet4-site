@@ -685,6 +685,26 @@ a:hover {
   color: var(--accent);
 }
 
+/* ================= 排行榜 ================= */
+.quiz-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.quiz-table th,
+.quiz-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quiz-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 /* ================= 筛选标签（真题页） ================= */
 .filter-chips {
   display: flex;

@@ -1,0 +1,13 @@
+{
+  "name": "CET-4 备考站",
+  "short_name": "CET-4 备考",
+  "description": "大学英语四级备考：词汇、测验、真题、听力，全部免费。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
