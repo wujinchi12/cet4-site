@@ -71,6 +71,16 @@ sql.push(`create policy "quiz_history_own" on public.quiz_history for all using 
 sql.push(`create policy "scores_own" on public.scores for all using (auth.uid() = user_id);`);
 sql.push(`create policy "scores_read" on public.scores for select using (true);`);
 sql.push('');
+sql.push('-- 1b. 数据 API 角色授权（确保「自动暴露新表」关闭时也可访问）');
+sql.push('grant usage on schema public to anon, authenticated;');
+for (const t of ['progress', 'favorites', 'quiz_history']) {
+  sql.push(`grant select, insert, update, delete on public.${t} to authenticated;`);
+  sql.push(`grant usage on sequence public.${t}_id_seq to authenticated;`);
+}
+sql.push(`grant select, insert, update on public.scores to authenticated;`);
+sql.push(`grant select on public.scores to anon;`);
+sql.push(`grant usage on sequence public.scores_user_id_seq to authenticated;`);
+sql.push('');
 
 // ---------- 2. 老用户（保留原 bcrypt 密码，无需重置） ----------
 sql.push('-- 2. 老用户账号（保留原 bcrypt 密码哈希，老密码可直接登录）');
