@@ -407,6 +407,138 @@ a:hover {
   font-size: 15px;
 }
 
+.fc-status {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* ================= 测验页 ================= */
+.quiz-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  align-items: end;
+  margin: 16px 0 24px;
+}
+
+.quiz-setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.quiz-setup select {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fff;
+  color: var(--fg);
+}
+
+.quiz-setup .btn {
+  justify-self: start;
+}
+
+.quiz-body {
+  padding: 28px;
+  margin: 8px 0;
+}
+
+.quiz-body h3 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+
+.quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+
+.quiz-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--fg);
+  min-width: 0;
+}
+
+.quiz-input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.quiz-row {
+  display: flex;
+  gap: 10px;
+}
+
+.quiz-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quiz-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-match-item {
+  border-radius: 10px;
+  text-align: left;
+}
+
+.quiz-match-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.quiz-match-item.match-ok {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.quiz-match-item.match-bad {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.quiz-feedback {
+  margin: 14px 0 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.quiz-feedback.ok {
+  color: #16a34a;
+}
+
+.quiz-feedback.bad {
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .quiz-match {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ================= 练习控制 ================= */
 .practice-controls {
   display: flex;

@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/words.json';
+const base = import.meta.env.BASE_URL;
+const words = data.list;
+---
+
+<Base title="词汇测验 · CET-4 备考站" description="CET-4 词汇测验：选择、填空、配对三种题型。">
+  <section class="container page-head">
+    <h1>词汇测验</h1>
+    <p class="section-sub">三种题型随机出题（移植自原站出题器），作答自动记录进度与错题。</p>
+
+    <div id="setup" class="card quiz-setup">
+      <label>题型
+        <select id="q-type">
+          <option value="choice">选择</option>
+          <option value="fill">填空</option>
+          <option value="match">配对</option>
+        </select>
+      </label>
+      <label>方向
+        <select id="q-direction">
+          <option value="en_to_cn">英 → 中</option>
+          <option value="cn_to_en">中 → 英</option>
+        </select>
+      </label>
+      <label>题量
+        <select id="q-count">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <label>范围
+        <select id="q-scope">
+          <option value="all">全部词汇</option>
+          <option value="wrong">错题本</option>
+          <option value="favorite">收藏</option>
+        </select>
+      </label>
+      <button id="start" class="btn primary">开始测验</button>
+    </div>
+
+    <div id="quiz" hidden>
+      <p id="q-progress" class="counter"></p>
+      <div id="q-body" class="card quiz-body"></div>
+      <p class="quick-links"><a href={base + 'wrongbook'}>错题本</a> · <a href={base + 'stats'}>学习统计</a></p>
+    </div>
+
+    <div id="result" class="done-box" hidden>
+      <h2 id="r-score"></h2>
+      <p id="r-detail"></p>
+      <button id="retry" class="btn ghost">再测一次</button>
+      <a class="btn primary" href={base + 'stats'}>查看统计</a>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ words, base }}>
+  import { generateChoice, generateFill, generateMatch } from '../lib/quiz';
+  import { updateProgress, loadProgress, saveProgress, loadFavorites, loadQuizHistory, saveQuizHistory, loadWrongDetails, saveWrongDetails } from '../lib/progress';
+
+  const progress = loadProgress();
+  const favorites = loadFavorites();
+  let quizHistory = loadQuizHistory();
+  let wrongDetails = loadWrongDetails();
+
+  let questions = [];
+  let idx = 0;
+  let correct = 0;
+  let pendingLeft = null; // 配对：已选的左项
+  let type = 'choice';
+  let direction = 'en_to_cn';
+
+  const $ = (id) => document.getElementById(id);
+
+  function start() {
+    type = $('q-type').value;
+    direction = $('q-direction').value;
+    const count = parseInt($('q-count').value, 10);
+    const scope = $('q-scope').value;
+    let pool = words;
+    if (scope === 'wrong') pool = words.filter((w) => (progress[w.word]?.wrongCount || 0) > 0);
+    if (scope === 'favorite') pool = words.filter((w) => favorites[w.word]);
+    if (!pool.length) { alert('该范围内没有可测单词'); return; }
+    const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+    if (type === 'choice') questions = generateChoice(pool, selected, direction);
+    else if (type === 'fill') questions = generateFill(selected, direction);
+    else questions = generateMatch(selected, direction);
+    idx = 0; correct = 0; pendingLeft = null;
+    $('setup').hidden = true;
+    $('result').hidden = true;
+    $('quiz').hidden = false;
+    render();
+  }
+
+  function record(wrong, word, userAnswer, correctAnswer) {
+    if (wrong) {
+      wrongDetails.push({ word, userAnswer, correctAnswer, quizType: type, date: new Date().toISOString() });
+      saveWrongDetails(wrongDetails);
+    } else {
+      correct++;
+    }
+    updateProgress(progress, word, !wrong);
+    saveProgress(progress);
+  }
+
+  function showFeedback(ok, text) {
+    const bar = document.createElement('p');
+    bar.className = ok ? 'quiz-feedback ok' : 'quiz-feedback bad';
+    bar.textContent = text;
+    $('q-body').appendChild(bar);
+    setTimeout(next, 900);
+  }
+
+  function next() {
+    idx++;
+    if (idx >= questions.length) { finish(); return; }
+    render();
+  }
+
+  function render() {
+    const q = questions[idx];
+    $('q-progress').textContent = `${idx + 1} / ${questions.length}`;
+    const body = $('q-body');
+    body.innerHTML = '';
+    const title = document.createElement('h3');
+    title.textContent = q.question;
+    body.appendChild(title);
+
+    if (q.type === 'choice') {
+      q.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost quiz-opt';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          const ok = opt === q.correct_answer;
+          record(!ok, q.word, opt, q.correct_answer);
+          [...body.querySelectorAll('.quiz-opt')].forEach((x) => (x.disabled = true));
+          showFeedback(ok, ok ? '✓ 回答正确' : `✗ 正确答案：${q.correct_answer}`);
+        });
+        body.appendChild(b);
+      });
+    } else if (q.type === 'fill') {
+      const input = document.createElement('input');
+      input.className = 'quiz-input';
+      input.placeholder = '输入答案后回车…';
+      const submit = () => {
+        const ok = input.value.trim().toLowerCase() === q.correct_answer.toLowerCase();
+        record(!ok, q.word, input.value.trim(), q.correct_answer);
+        input.disabled = true;
+        showFeedback(ok, ok ? '✓ 回答正确' : `✗ 正确答案：${q.correct_answer}`);
+      };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+      const btn = document.createElement('button');
+      btn.className = 'btn primary';
+      btn.textContent = '提交';
+      btn.addEventListener('click', submit);
+      const row = document.createElement('div');
+      row.className = 'quiz-row';
+      row.append(input, btn);
+      body.appendChild(row);
+      input.focus();
+    } else {
+      pendingLeft = null;
+      const colL = document.createElement('div');
+      colL.className = 'quiz-match-col';
+      const colR = document.createElement('div');
+      colR.className = 'quiz-match-col';
+      q.pairs.forEach((p) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost quiz-match-item';
+        b.textContent = p.left;
+        b.addEventListener('click', () => {
+          pendingLeft = p;
+          [...colL.children].forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+        });
+        colL.appendChild(b);
+      });
+      q.pairs.forEach((p) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost quiz-match-item';
+        b.textContent = p.shuffled_right;
+        b.addEventListener('click', () => {
+          if (!pendingLeft) return;
+          const ok = pendingLeft.right === p.shuffled_right;
+          record(!ok, pendingLeft.word, p.shuffled_right, pendingLeft.right);
+          b.classList.add(ok ? 'match-ok' : 'match-bad');
+          [...colL.children].forEach((x) => x.classList.remove('active'));
+          pendingLeft = null;
+          showFeedback(ok, ok ? '✓ 配对正确' : `✗ 正确答案：${pendingLeft?.right ?? ''}`);
+        });
+        colR.appendChild(b);
+      });
+      const wrap = document.createElement('div');
+      wrap.className = 'quiz-match';
+      wrap.append(colL, colR);
+      body.appendChild(wrap);
+    }
+  }
+
+  function finish() {
+    const percent = Math.round((correct / questions.length) * 100);
+    quizHistory.push({ date: new Date().toISOString(), type, correct, total: questions.length });
+    saveQuizHistory(quizHistory);
+    $('quiz').hidden = true;
+    $('result').hidden = false;
+    $('r-score').textContent = `${percent} 分`;
+    $('r-detail').textContent = `答对 ${correct} / ${questions.length}，错题已记入错题本`;
+    // 云端排行榜（若已接入）
+    import('../lib/cloud').then((cloud) => {
+      if (cloud.isCloudReady()) cloud.submitScore(correct);
+    }).catch(() => {});
+  }
+
+  $('start').addEventListener('click', start);
+  $('retry').addEventListener('click', start);
+</script>

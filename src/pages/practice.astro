@@ -5,10 +5,10 @@ const base = import.meta.env.BASE_URL;
 const words = data.list;
 ---
 
-<Base title="背诵练习 · CET-4 备考站" description="CET-4 单词卡片背诵练习。">
+<Base title="背诵练习 · CET-4 备考站" description="CET-4 单词卡片背诵练习，间隔重复记忆。">
   <section class="container page-head">
     <h1>背诵练习</h1>
-    <p class="section-sub">点击卡片翻面查看释义。认识 / 不认识都会记录进度。</p>
+    <p class="section-sub">点击卡片翻面查看释义。认识/不认识按原站间隔重复算法记录：连对 3 次进入「已掌握」（7 天后复习），答错打回「新词」。</p>
 
     <div class="flashcard-wrap">
       <div id="card" class="flashcard" role="button" aria-label="点击翻面">
@@ -17,6 +17,7 @@ const words = data.list;
             <div id="f-word" class="fc-word">—</div>
             <div id="f-phonetic" class="fc-phonetic"></div>
             <div id="f-pos" class="fc-pos"></div>
+            <div id="f-status" class="fc-status"></div>
           </div>
           <div class="flashcard-back">
             <div id="f-meaning" class="fc-meaning"></div>
@@ -36,97 +37,116 @@ const words = data.list;
 
     <p id="counter" class="counter"></p>
     <p class="quick-links">
+      <a href={base + 'quiz'}>词汇测验</a> ·
       <a href={base + 'wrongbook'}>错题本</a> ·
       <a href={base + 'favorites'}>收藏库</a> ·
       <a href={base + 'stats'}>学习统计</a>
     </p>
 
     <div id="done" class="done-box" hidden>
-      <p>本轮完成！已认识 <b id="done-known">0</b> 个，待复习 <b id="done-unknown">0</b> 个。</p>
+      <p id="done-text"></p>
       <a class="btn primary" href={base + 'stats'}>查看统计</a>
       <button id="restart" class="btn ghost">重新开始</button>
     </div>
 
-    <p class="note">说明：进度目前保存在本浏览器（localStorage），账号系统上线后将同步到云端。</p>
+    <p class="note">说明：进度保存在本浏览器（localStorage），账号系统上线后自动同步到云端。</p>
   </section>
 </Base>
 
 <script define:vars={{ words }}>
-  const KEY = 'cet4:progress';
-  const FAV_KEY = 'cet4:favorites';
-  const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
-  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  import { updateProgress, loadProgress, saveProgress, loadFavorites, saveFavorites } from '../lib/progress';
 
-  let progress = load(KEY);
-  let favorites = load(FAV_KEY);
-  let order = [...words.keys()].sort(() => Math.random() - 0.5); // 随机顺序
+  const progress = loadProgress();
+  let favorites = loadFavorites();
+  // 到期词优先（nextReviewAt 已到或从未复习），其余随机
+  let order = [];
   let idx = 0;
+
+  function buildOrder() {
+    const now = Date.now();
+    const due = [];
+    const rest = [];
+    words.forEach((w, i) => {
+      const p = progress[w.word];
+      if (!p || !p.nextReviewAt || new Date(p.nextReviewAt).getTime() <= now) due.push(i);
+      else rest.push(i);
+    });
+    order = [...due.sort(() => Math.random() - 0.5), ...rest.sort(() => Math.random() - 0.5)];
+    idx = 0;
+  }
 
   const el = {
     card: document.getElementById('card'),
     word: document.getElementById('f-word'),
     phonetic: document.getElementById('f-phonetic'),
     pos: document.getElementById('f-pos'),
+    status: document.getElementById('f-status'),
     meaning: document.getElementById('f-meaning'),
     example: document.getElementById('f-example'),
     counter: document.getElementById('counter'),
     done: document.getElementById('done'),
-    doneKnown: document.getElementById('done-known'),
-    doneUnknown: document.getElementById('done-unknown'),
+    doneText: document.getElementById('done-text'),
     fav: document.getElementById('fav'),
   };
 
+  const STATUS_CN = { new: '新词', learning: '学习中', mastered: '已掌握' };
+
   function render() {
     const w = words[order[idx]];
+    const p = progress[w.word];
     el.word.textContent = w.word;
     el.phonetic.textContent = w.phonetic;
     el.pos.textContent = w.pos;
     el.meaning.textContent = w.meaning;
     el.example.textContent = w.example ? w.example + ' — ' + w.exampleCn : '（暂无例句）';
+    el.status.textContent = p
+      ? `${STATUS_CN[p.status] || p.status} · 对${p.correctCount} 错${p.wrongCount}${p.nextReviewAt ? ' · 下次' + (new Date(p.nextReviewAt).getTime() <= Date.now() ? '现在' : new Date(p.nextReviewAt).toLocaleDateString('zh-CN')) : ''}`
+      : '新词';
     el.card.classList.remove('flipped');
-    el.counter.textContent = `${idx + 1} / ${words.length}`;
+    el.counter.textContent = `${idx + 1} / ${words.length}（本轮 ${order.length} 词）`;
     el.fav.textContent = favorites[w.word] ? '已收藏 ★' : '收藏 ☆';
     el.done.hidden = true;
   }
 
+  function answer(knewIt) {
+    const w = words[order[idx]].word;
+    updateProgress(progress, w, knewIt);
+    saveProgress(progress);
+    if (idx < order.length - 1) { idx++; render(); } else { finish(); }
+  }
+
   function finish() {
-    let known = 0, unknown = 0;
-    order.forEach(i => {
-      const r = progress[words[i].word];
-      if (r === 'known') known++;
-      else if (r === 'unknown') unknown++;
+    let mastered = 0, learning = 0, fresh = 0, wrong = 0;
+    words.forEach((w) => {
+      const p = progress[w.word];
+      if (!p) return;
+      if (p.status === 'mastered') mastered++;
+      else if (p.status === 'learning') learning++;
+      else fresh++;
+      if (p.wrongCount > 0) wrong++;
     });
-    el.doneKnown.textContent = known;
-    el.doneUnknown.textContent = unknown;
+    el.doneText.textContent = `本轮完成！已掌握 ${mastered}，学习中 ${learning}，新词 ${fresh}，有错题记录 ${wrong} 词。`;
     el.done.hidden = false;
   }
 
   el.card.addEventListener('click', () => el.card.classList.toggle('flipped'));
-
-  document.getElementById('known').addEventListener('click', () => {
-    progress[words[order[idx]].word] = 'known'; save(progress);
-    if (idx < order.length - 1) { idx++; render(); } else { finish(); }
-  });
-  document.getElementById('unknown').addEventListener('click', () => {
-    progress[words[order[idx]].word] = 'unknown'; save(progress);
-    if (idx < order.length - 1) { idx++; render(); } else { finish(); }
-  });
+  document.getElementById('known').addEventListener('click', () => answer(true));
+  document.getElementById('unknown').addEventListener('click', () => answer(false));
   document.getElementById('next').addEventListener('click', () => {
     if (idx < order.length - 1) { idx++; render(); }
-  });
-  el.fav.addEventListener('click', () => {
-    const w = words[order[idx]].word;
-    if (favorites[w]) { delete favorites[w]; } else { favorites[w] = true; }
-    save(FAV_KEY, favorites);
-    el.fav.textContent = favorites[w] ? '已收藏 ★' : '收藏 ☆';
   });
   document.getElementById('prev').addEventListener('click', () => {
     if (idx > 0) { idx--; render(); }
   });
-  document.getElementById('restart').addEventListener('click', () => {
-    order = [...words.keys()].sort(() => Math.random() - 0.5);
-    idx = 0; render();
+  el.fav.addEventListener('click', () => {
+    const w = words[order[idx]].word;
+    if (favorites[w]) delete favorites[w];
+    else favorites[w] = true;
+    saveFavorites(favorites);
+    el.fav.textContent = favorites[w] ? '已收藏 ★' : '收藏 ☆';
   });
+  document.getElementById('restart').addEventListener('click', () => { buildOrder(); render(); });
 
+  buildOrder();
   render();
 </script>

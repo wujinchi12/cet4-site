@@ -11,18 +11,12 @@ const words = data.list;
     <p class="section-sub">当前展示本地进度（浏览器 localStorage），账号系统上线后将同步云端。</p>
 
     <div class="stat-grid">
-      <div class="stat-card">
-        <div id="total" class="num">—</div>
-        <div class="label">词库总数</div>
-      </div>
-      <div class="stat-card">
-        <div id="known" class="num">—</div>
-        <div class="label">已掌握</div>
-      </div>
-      <div class="stat-card">
-        <div id="unknown" class="num">—</div>
-        <div class="label">待复习</div>
-      </div>
+      <div class="stat-card"><div id="total" class="num">—</div><div class="label">词库总数</div></div>
+      <div class="stat-card"><div id="mastered" class="num">—</div><div class="label">已掌握</div></div>
+      <div class="stat-card"><div id="learning" class="num">—</div><div class="label">学习中</div></div>
+      <div class="stat-card"><div id="fresh" class="num">—</div><div class="label">未开始</div></div>
+      <div class="stat-card"><div id="wrong" class="num">—</div><div class="label">有错题</div></div>
+      <div class="stat-card"><div id="favs" class="num">—</div><div class="label">收藏</div></div>
     </div>
 
     <div class="card" style="padding:22px;">
@@ -33,6 +27,7 @@ const words = data.list;
 
     <p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
       <a class="btn primary" href={base + 'practice'}>继续练习 →</a>
+      <a class="btn ghost" href={base + 'quiz'}>词汇测验</a>
       <a class="btn ghost" href={base + 'wrongbook'}>错题本</a>
       <a class="btn ghost" href={base + 'favorites'}>收藏库</a>
     </p>
@@ -40,21 +35,28 @@ const words = data.list;
 </Base>
 
 <script define:vars={{ words }}>
-  const KEY = 'cet4:progress';
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  import { loadProgress, loadFavorites } from '../lib/progress';
 
-  let known = 0, unknown = 0;
-  words.forEach(w => {
-    const r = progress[w.word];
-    if (r === 'known') known++;
-    else if (r === 'unknown') unknown++;
+  const progress = loadProgress();
+  const favorites = loadFavorites();
+
+  let mastered = 0, learning = 0, fresh = 0, wrong = 0;
+  words.forEach((w) => {
+    const p = progress[w.word];
+    if (!p) return;
+    if (p.status === 'mastered') mastered++;
+    else if (p.status === 'learning') learning++;
+    else fresh++;
+    if (p.wrongCount > 0) wrong++;
   });
 
   document.getElementById('total').textContent = words.length;
-  document.getElementById('known').textContent = known;
-  document.getElementById('unknown').textContent = unknown;
-  const rate = words.length ? Math.round((known / words.length) * 100) : 0;
+  document.getElementById('mastered').textContent = mastered;
+  document.getElementById('learning').textContent = learning;
+  document.getElementById('fresh').textContent = words.length - mastered - learning - fresh;
+  document.getElementById('wrong').textContent = wrong;
+  document.getElementById('favs').textContent = Object.keys(favorites).length;
+  const rate = Math.round((mastered / words.length) * 100);
   document.getElementById('bar').style.width = rate + '%';
-  document.getElementById('rate').textContent = `已掌握 ${rate}%（按词库覆盖计算，错题本与收藏统计即将上线）`;
+  document.getElementById('rate').textContent = `已掌握 ${rate}%（按词库覆盖计算）`;
 </script>

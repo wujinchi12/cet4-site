@@ -5,22 +5,23 @@ const base = import.meta.env.BASE_URL;
 const words = data.list;
 ---
 
-<Base title="错题本 · CET-4 备考站" description="CET-4 待复习单词列表。">
+<Base title="错题本 · CET-4 备考站" description="CET-4 答错过的单词列表。">
   <section class="container page-head">
     <h1>错题本</h1>
-    <p class="section-sub">练习中标记为「不认识」的单词会进入这里，便于集中复习。</p>
+    <p class="section-sub">练习或测验中答错过的单词会进入这里，按答错次数排序，便于集中攻克。</p>
     <ul id="word-list" class="word-list"></ul>
-    <p id="empty" class="note" hidden>还没有错题——去练习几轮吧！</p>
-    <p><a class="btn primary" href={base + 'practice'}>去练习 →</a></p>
+    <p id="empty" class="note" hidden>还没有错题记录——去练习或测验几轮吧！</p>
+    <p><a class="btn primary" href={base + 'practice'}>去练习 →</a> <a class="btn ghost" href={base + 'quiz'}>错题测验</a></p>
   </section>
 </Base>
 
 <script define:vars={{ words }}>
-  const KEY = 'cet4:progress';
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  import { loadProgress } from '../lib/progress';
 
-  const wrong = words.filter(w => progress[w.word] === 'unknown');
+  const progress = loadProgress();
+  const wrong = words
+    .filter((w) => (progress[w.word]?.wrongCount || 0) > 0)
+    .sort((a, b) => (progress[b.word].wrongCount - progress[a.word].wrongCount));
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const ul = document.getElementById('word-list');
@@ -28,14 +29,18 @@ const words = data.list;
   if (wrong.length === 0) {
     empty.hidden = false;
   } else {
-    ul.innerHTML = wrong.map(w => `
+    ul.innerHTML = wrong.map((w) => {
+      const p = progress[w.word];
+      return `
       <li class="word-item">
         <div class="w-head">
           <span class="w-word">${esc(w.word)}</span>
           <span class="w-phonetic">${esc(w.phonetic)}</span>
           <span class="w-pos">${esc(w.pos)}</span>
+          <span class="w-pos">错 ${p.wrongCount} 次 · 对 ${p.correctCount} 次</span>
         </div>
         <p class="w-meaning">${esc(w.meaning)}</p>
-      </li>`).join('');
+      </li>`;
+    }).join('');
   }
 </script>

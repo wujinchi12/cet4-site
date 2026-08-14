@@ -1,30 +1,85 @@
 ---
 import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
 ---
 
 <Base title="登录 · CET-4 备考站" description="CET-4 备考站账号登录。">
   <section class="container page-head">
     <h1>账号登录</h1>
-    <p class="section-sub">账号系统将接入 LeanCloud（国内免费版）：登录后可跨设备同步进度、错题本与收藏。</p>
+    <p class="section-sub">登录后可跨设备同步学习进度、错题本与收藏（账号系统接入 LeanCloud 国内免费版）。</p>
 
     <div class="login-wrap">
-      <form class="login-form" onsubmit="return false">
+      <form class="login-form" id="auth-form" onsubmit="return false">
         <label>邮箱 <input type="email" id="email" placeholder="you@example.com" /></label>
         <label>密码 <input type="password" id="password" placeholder="至少 6 位" /></label>
         <button class="btn primary" id="login-btn">登录</button>
         <button class="btn ghost" id="register-btn">注册新账号</button>
+        <button class="btn ghost" id="logout-btn" hidden>退出登录</button>
+        <button class="btn ghost" id="sync-btn" hidden>同步本地进度到云端</button>
+        <p id="user-info" style="font-size:14px;color:var(--muted);margin:0;"></p>
       </form>
     </div>
 
-    <p class="note" style="max-width:560px;margin:0 auto 80px;">
-      当前为界面占位：后端接入 LeanCloud 后即可真正注册/登录。
-      在此之前，学习进度保存在本机浏览器中。
+    <p id="cloud-status" class="note" style="max-width:560px;margin:0 auto 80px;">
+      账号系统接入中…
     </p>
   </section>
 </Base>
 
 <script>
-  const msg = () => alert('账号系统接入中：将使用 LeanCloud 免费版，接入后即可使用。');
-  document.getElementById('login-btn').addEventListener('click', msg);
-  document.getElementById('register-btn').addEventListener('click', msg);
+  import { initCloud, login, register, logout, getUser, pushProgress, isCloudReady } from '../lib/cloud';
+  import { loadProgress } from '../lib/progress';
+
+  const $ = (id) => document.getElementById(id);
+  const setUserUI = (user) => {
+    $('user-info').textContent = user ? `已登录：${user.username || user.email}` : '';
+    $('login-btn').hidden = !!user;
+    $('register-btn').hidden = !!user;
+    $('logout-btn').hidden = !user;
+    $('sync-btn').hidden = !user;
+  };
+
+  initCloud({
+    appId: import.meta.env.PUBLIC_LC_APP_ID,
+    appKey: import.meta.env.PUBLIC_LC_APP_KEY,
+    serverURL: import.meta.env.PUBLIC_LC_SERVER_URL,
+  }).then((ready) => {
+    if (!ready) {
+      $('cloud-status').textContent = '账号系统尚未接入（等待 LeanCloud 配置）——当前学习数据保存在本机浏览器，不影响使用。';
+      return;
+    }
+    $('cloud-status').textContent = '云端账号系统已就绪，可注册/登录。';
+    setUserUI(getUser());
+  });
+
+  const getForm = () => ({ email: $('email').value.trim(), password: $('password').value });
+
+  $('login-btn').addEventListener('click', async () => {
+    const { email, password } = getForm();
+    if (!email || !password) { alert('请填写邮箱和密码'); return; }
+    const r = await login(email, password);
+    if (r.ok) { setUserUI(r.user); alert('登录成功！'); }
+    else alert('登录失败：' + r.reason);
+  });
+
+  $('register-btn').addEventListener('click', async () => {
+    const { email, password } = getForm();
+    if (!email || !password) { alert('请填写邮箱和密码'); return; }
+    if (password.length < 6) { alert('密码至少 6 位'); return; }
+    const r = await register({ email, username: email.split('@')[0], password });
+    if (r.ok) { setUserUI(r.user); alert('注册成功！'); }
+    else alert('注册失败：' + r.reason);
+  });
+
+  $('logout-btn').addEventListener('click', async () => {
+    await logout();
+    setUserUI(null);
+    alert('已退出登录');
+  });
+
+  $('sync-btn').addEventListener('click', async () => {
+    if (!isCloudReady()) return;
+    const r = await pushProgress(loadProgress());
+    alert(r.ok ? `已同步 ${r.count} 条进度到云端` : '同步失败：' + r.reason);
+  });
 </script>
