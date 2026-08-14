@@ -65,11 +65,17 @@ sql.push('');
 for (const t of ['progress', 'favorites', 'quiz_history', 'scores']) {
   sql.push(`alter table public.${t} enable row level security;`);
 }
-sql.push(`create policy "progress_own" on public.progress for all using (auth.uid() = user_id);`);
-sql.push(`create policy "favorites_own" on public.favorites for all using (auth.uid() = user_id);`);
-sql.push(`create policy "quiz_history_own" on public.quiz_history for all using (auth.uid() = user_id);`);
-sql.push(`create policy "scores_own" on public.scores for all using (auth.uid() = user_id);`);
-sql.push(`create policy "scores_read" on public.scores for select using (true);`);
+const POLICIES = [
+  ['progress_own', 'progress', 'for all using (auth.uid() = user_id)'],
+  ['favorites_own', 'favorites', 'for all using (auth.uid() = user_id)'],
+  ['quiz_history_own', 'quiz_history', 'for all using (auth.uid() = user_id)'],
+  ['scores_own', 'scores', 'for all using (auth.uid() = user_id)'],
+  ['scores_read', 'scores', 'for select using (true)'],
+];
+for (const [name, table, rule] of POLICIES) {
+  sql.push(`drop policy if exists "${name}" on public.${table};`);
+  sql.push(`create policy "${name}" on public.${table} ${rule};`);
+}
 sql.push('');
 sql.push('-- 1b. 数据 API 角色授权（确保「自动暴露新表」关闭时也可访问）');
 sql.push('grant usage on schema public to anon, authenticated;');
@@ -79,7 +85,6 @@ for (const t of ['progress', 'favorites', 'quiz_history']) {
 }
 sql.push(`grant select, insert, update on public.scores to authenticated;`);
 sql.push(`grant select on public.scores to anon;`);
-sql.push(`grant usage on sequence public.scores_user_id_seq to authenticated;`);
 sql.push('');
 
 // ---------- 2. 老用户（保留原 bcrypt 密码，无需重置） ----------
@@ -96,7 +101,7 @@ const userValues = users.map((u) => {
   return `('00000000-0000-0000-0000-000000000000', '${uid}', 'authenticated', 'authenticated', '${esc(email)}', '${esc(u.password_hash)}', now(),
   '{"provider":"email","providers":["email"]}', '{"username":"${username}"}', now(), now(), '', '', '')`;
 });
-sql.push(userValues.join(',\n') + '\non conflict (email) do nothing;');
+sql.push(userValues.join(',\n') + '\non conflict (id) do nothing;');
 sql.push('');
 sql.push('-- 2b. 登录身份记录（GoTrue 必需）');
 sql.push(`insert into auth.identities (
@@ -107,7 +112,7 @@ const idValues = users.map((u) => {
   const email = esc(String(u.email || '').toLowerCase());
   return `('${uid}', '${uid}', '${uid}', jsonb_build_object('sub', '${uid}', 'email', '${email}'), 'email', now(), now(), now())`;
 });
-sql.push(idValues.join(',\n') + '\non conflict (provider_id, provider) do nothing;');
+sql.push(idValues.join(',\n') + '\non conflict do nothing;');
 sql.push('');
 
 // ---------- 3. 学习进度 ----------
