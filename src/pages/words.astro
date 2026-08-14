@@ -9,7 +9,7 @@ const words = data.list;
   <section class="container page-head">
     <h1>词汇词库</h1>
     <p class="section-sub">
-      {data.meta.name}（{words.length} 词 · {data.meta.source}。此结构即最终数据模型，完整词库迁移后自动生效。）
+      {words.length} 个单词 · {data.meta.name}（音标、词性均来自原站数据管线）
     </p>
     <input id="search" class="search" type="search" placeholder="搜索单词或释义…" />
     <ul id="word-list" class="word-list"></ul>
@@ -33,7 +33,7 @@ const words = data.list;
           <span class="w-pos">${esc(w.pos)}</span>
         </div>
         <p class="w-meaning">${esc(w.meaning)}</p>
-        <p class="w-example">${esc(w.example)} — ${esc(w.exampleCn)}</p>
+        ${w.example ? `<p class="w-example">${esc(w.example)} — ${esc(w.exampleCn)}</p>` : ''}
       </li>`).join('');
   }
 

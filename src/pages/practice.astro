@@ -30,10 +30,16 @@ const words = data.list;
       <button id="prev" class="btn ghost">← 上一个</button>
       <button id="known" class="btn primary">认识 ✓</button>
       <button id="unknown" class="btn ghost">不认识 ✗</button>
+      <button id="fav" class="btn ghost">收藏 ☆</button>
       <button id="next" class="btn ghost">下一个 →</button>
     </div>
 
     <p id="counter" class="counter"></p>
+    <p class="quick-links">
+      <a href={base + 'wrongbook'}>错题本</a> ·
+      <a href={base + 'favorites'}>收藏库</a> ·
+      <a href={base + 'stats'}>学习统计</a>
+    </p>
 
     <div id="done" class="done-box" hidden>
       <p>本轮完成！已认识 <b id="done-known">0</b> 个，待复习 <b id="done-unknown">0</b> 个。</p>
@@ -47,10 +53,12 @@ const words = data.list;
 
 <script define:vars={{ words }}>
   const KEY = 'cet4:progress';
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-  const save = (p) => localStorage.setItem(KEY, JSON.stringify(p));
+  const FAV_KEY = 'cet4:favorites';
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-  let progress = load();
+  let progress = load(KEY);
+  let favorites = load(FAV_KEY);
   let order = [...words.keys()].sort(() => Math.random() - 0.5); // 随机顺序
   let idx = 0;
 
@@ -65,6 +73,7 @@ const words = data.list;
     done: document.getElementById('done'),
     doneKnown: document.getElementById('done-known'),
     doneUnknown: document.getElementById('done-unknown'),
+    fav: document.getElementById('fav'),
   };
 
   function render() {
@@ -73,9 +82,10 @@ const words = data.list;
     el.phonetic.textContent = w.phonetic;
     el.pos.textContent = w.pos;
     el.meaning.textContent = w.meaning;
-    el.example.textContent = w.example + ' — ' + w.exampleCn;
+    el.example.textContent = w.example ? w.example + ' — ' + w.exampleCn : '（暂无例句）';
     el.card.classList.remove('flipped');
     el.counter.textContent = `${idx + 1} / ${words.length}`;
+    el.fav.textContent = favorites[w.word] ? '已收藏 ★' : '收藏 ☆';
     el.done.hidden = true;
   }
 
@@ -103,6 +113,12 @@ const words = data.list;
   });
   document.getElementById('next').addEventListener('click', () => {
     if (idx < order.length - 1) { idx++; render(); }
+  });
+  el.fav.addEventListener('click', () => {
+    const w = words[order[idx]].word;
+    if (favorites[w]) { delete favorites[w]; } else { favorites[w] = true; }
+    save(FAV_KEY, favorites);
+    el.fav.textContent = favorites[w] ? '已收藏 ★' : '收藏 ☆';
   });
   document.getElementById('prev').addEventListener('click', () => {
     if (idx > 0) { idx--; render(); }

@@ -31,7 +31,11 @@ const words = data.list;
       <p id="rate" style="color:var(--muted);margin:8px 0 0;font-size:14px;"></p>
     </div>
 
-    <p style="margin-top:24px;"><a class="btn primary" href={base + 'practice'}>继续练习 →</a></p>
+    <p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+      <a class="btn primary" href={base + 'practice'}>继续练习 →</a>
+      <a class="btn ghost" href={base + 'wrongbook'}>错题本</a>
+      <a class="btn ghost" href={base + 'favorites'}>收藏库</a>
+    </p>
   </section>
 </Base>
 

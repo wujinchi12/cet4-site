@@ -77,12 +77,42 @@ railway run pg_dump -U <用户名> -d <数据库名> -f dump.sql
 
 ---
 
-## 四、时间线（当前进度）
+## 四、摸底结果（已完成）
+
+### 老站架构（已确认）
+
+| 部分 | 技术 | 部署位置 |
+|---|---|---|
+| 前端 | Vue 3 + Vite SPA（含 Capacitor Android 打包） | Vercel |
+| 后端 | Python FastAPI + SQLAlchemy + gunicorn/uvicorn | Railway |
+| 数据库 | SQLite（默认）或 PostgreSQL（代码含 Neon PG 适配） | Railway 环境变量 `DATABASE_URL` 决定 |
+| 数据仓库 | GitHub `wujinchi12/cet4-vocab`（public） | 已下载到 `F:\new subject\cet4-vocab-master` |
+
+### 数据现状（已摸清）
+
+| 数据 | 位置 | 状态 |
+|---|---|---|
+| 词库 | `backend/四级词汇.docx`（4444 段）+ `cet4_phonetics.json`（Anki 音标） | ✅ **已迁移**：4413 词，音标 100%，见 `src/data/words.json` |
+| 真题 PDF | `backend/static/exams/`（30+ 份 + index.json） | ⏳ 待迁移（内容层，直接复制文件即可） |
+| 用户数据表 | 数据库：users / user_progress / quiz_history / wrong_answer_book / favorite_word / feedback / exams | ⏳ 待迁移（需数据库访问） |
+
+### 下一步：用户数据迁移
+
+需要拿到老库数据，方式二选一：
+1. **Railway CLI**：`railway login` → `railway link`（项目 id 已在 `.railway/config.json`）→
+   `railway variables` 查看 `DATABASE_URL` 指向哪里
+2. **后台查看**：Railway → 项目 → Variables 面板，把 `DATABASE_URL` 的值（或它的类型）告诉我
+
+> 若是 Neon Postgres：导出用 `pg_dump`；若是 Railway Volume 上的 SQLite：`cet4_vocab.db` 文件可直接下载。
+> ⚠️ 连接串属敏感信息，导出完成后建议轮换。
+
+## 五、时间线（当前进度）
 
 - [x] 架构方案确定（静态前端 + LeanCloud BaaS + EdgeOne Pages 托管）
-- [x] 新站前端骨架（首页/词汇/练习/真题/听力/统计/登录 + 示例数据模型）
-- [ ] 第 1 步：老站数据摸底 ← **我们现在在这里**
-- [ ] 第 2 步：内容迁移（词库/真题/听力）
+- [x] 新站前端骨架（首页/词汇/练习/真题/听力/统计/登录/错题本/收藏）
+- [x] 第 1 步：老站数据摸底（仓库、架构、数据位置全部确认）
+- [x] 第 2 步（词库）：4413 词原生词库已迁移
+- [ ] 第 2 步（真题/听力）：exams PDF 迁移
 - [ ] 第 3 步：用户数据迁移（LeanCloud）
 - [ ] 第 4 步：功能重建（账号 → 进度 → 错题/收藏 → 排名）
 - [ ] 第 5 步：部署 EdgeOne Pages + 可选域名，正式上线

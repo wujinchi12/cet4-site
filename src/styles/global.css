@@ -422,6 +422,17 @@ a:hover {
   margin: 8px 0;
 }
 
+.quick-links {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.quick-links a {
+  margin: 0 6px;
+}
+
 .done-box {
   text-align: center;
   background: var(--accent-soft);
