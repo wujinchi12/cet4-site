@@ -1,0 +1,14 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="brand" href={base}>你的网站名</a>
+    <nav class="site-nav">
+      <a href={base + '#features'}>功能</a>
+      <a href={base + '#contact'}>联系</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
