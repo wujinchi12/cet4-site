@@ -37,6 +37,9 @@ jobs:
           # GitHub Pages 项目页路径；若改用用户名.github.io 用户站仓库，则设为 BASE_PATH=/
           BASE_PATH: /cet4-site/
           SITE_URL: https://wujinchi12.github.io/cet4-site/
+          # Supabase 配置（anon key 为公开密钥，可安全入库）
+          PUBLIC_SUPABASE_URL: https://vvdfmufpimlgwimddcjt.supabase.co
+          PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2ZGZtdWZwaW1sZ3dpbWRkY2p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3MTM3MzUsImV4cCI6MjEwMjI4OTczNX0.KlAWNZPvsxBcFtPj8G4W32pKPEUPUlUvPCeFhT65mc4
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
