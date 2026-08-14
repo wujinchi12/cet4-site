@@ -98,12 +98,16 @@ railway run pg_dump -U <用户名> -d <数据库名> -f dump.sql
 
 ### 下一步：用户数据迁移
 
+导出工具已就绪（`scripts/dump-pg.mjs` + `scripts/EXPORT-DB.md` 操作手册），
+只等数据库访问权限（`railway login` → `railway variables` 看 `DATABASE_URL`）。
+
 需要拿到老库数据，方式二选一：
 1. **Railway CLI**：`railway login` → `railway link`（项目 id 已在 `.railway/config.json`）→
    `railway variables` 查看 `DATABASE_URL` 指向哪里
 2. **后台查看**：Railway → 项目 → Variables 面板，把 `DATABASE_URL` 的值（或它的类型）告诉我
 
-> 若是 Neon Postgres：导出用 `pg_dump`；若是 Railway Volume 上的 SQLite：`cet4_vocab.db` 文件可直接下载。
+> 若是 Neon Postgres：导出用 `node scripts/dump-pg.mjs "连接串"`（无需安装 pg_dump）；
+> 若是 Railway Volume 上的 SQLite：`railway ssh` 进容器执行导出（手册有现成脚本）。
 > ⚠️ 连接串属敏感信息，导出完成后建议轮换。
 
 ## 五、时间线（当前进度）

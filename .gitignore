@@ -10,6 +10,9 @@ node_modules/
 # local npm cache (本机使用，不入库)
 .npm-cache/
 
+# 数据库导出（含用户敏感数据，绝不入库）
+db-dump/
+
 # logs
 npm-debug.log*
 
